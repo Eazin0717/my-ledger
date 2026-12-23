@@ -1,0 +1,2089 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>小锅记账</title>
+<style>
+:root{
+  --bg:#F4F8FD;
+  --bg-glass:rgba(244,248,253,.92);
+  --card:#FFFFFF;
+  --text-main:#1E293B;
+  --text-sub:#64748B;
+  --text-muted:#94A3B8;
+  --primary:#3B82F6;
+  --primary-dark:#2563EB;
+  --primary-deep:#1E40AF;
+  --primary-soft:#EFF6FF;
+  --primary-border:#DBEAFE;
+  --primary-track:#E8F1FD;
+  --primary-grad:linear-gradient(135deg,#4F93F8,#2563EB);
+  --primary-grad-bar:linear-gradient(90deg,#6AA6FA,#3B82F6);
+  --primary-shadow:rgba(37,99,235,.22);
+  --line-soft:#F1F6FD;
+  --warm-bg:#FFF7ED;
+  --warm-border:#FED7AA;
+  --warm-text:#C2410C;
+  --amber:#F59E0B;
+  --amber-bg:#FFFBEB;
+  --amber-border:#FDE68A;
+  --amber-text:#B45309;
+}
+body[data-theme="daily"]{
+  --bg:#F4F8FD;
+  --bg-glass:rgba(244,248,253,.92);
+  --primary:#3B82F6;
+  --primary-dark:#2563EB;
+  --primary-deep:#1E40AF;
+  --primary-soft:#EFF6FF;
+  --primary-border:#DBEAFE;
+  --primary-track:#E8F1FD;
+  --primary-grad:linear-gradient(135deg,#4F93F8,#2563EB);
+  --primary-grad-bar:linear-gradient(90deg,#6AA6FA,#3B82F6);
+  --primary-shadow:rgba(37,99,235,.22);
+}
+body[data-theme="meal"]{
+  --bg:#F2FAFF;
+  --bg-glass:rgba(242,250,255,.92);
+  --primary:#38BDF8;
+  --primary-dark:#0284C7;
+  --primary-deep:#0369A1;
+  --primary-soft:#F0F9FF;
+  --primary-border:#BAE6FD;
+  --primary-track:#E0F2FE;
+  --primary-grad:linear-gradient(135deg,#5CCFFA,#0284C7);
+  --primary-grad-bar:linear-gradient(90deg,#7DD3FC,#38BDF8);
+  --primary-shadow:rgba(14,165,233,.22);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text-main);
+  font-size:15px;
+  line-height:1.5;
+  transition:background .25s ease;
+}
+.app{max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:84px}
+.topbar{
+  position:sticky;top:0;z-index:10;
+  background:var(--bg-glass);
+  backdrop-filter:blur(12px);
+  padding:16px 18px 10px;
+  display:flex;align-items:baseline;justify-content:space-between;
+  transition:background .25s ease;
+}
+.topbar h1{margin:0;font-size:20px;font-weight:700;color:var(--primary-deep);letter-spacing:.3px}
+.topbar .sub{font-size:12px;color:var(--text-muted);font-variant-numeric:tabular-nums}
+#content{padding:6px 16px 20px}
+.card{
+  background:var(--card);
+  border-radius:18px;
+  padding:16px;
+  margin-bottom:14px;
+  box-shadow:0 6px 22px rgba(37,99,235,.06);
+}
+.amount-input-wrap{
+  display:flex;align-items:center;gap:8px;
+  border-bottom:2px solid var(--primary-border);
+  padding:6px 4px 12px;margin-bottom:16px;
+}
+.currency{font-size:24px;font-weight:700;color:var(--primary)}
+.amount-input{
+  border:none;outline:none;flex:1;font-size:34px;font-weight:700;
+  color:var(--primary-deep);background:transparent;min-width:0;
+  font-variant-numeric:tabular-nums;
+}
+.amount-input::placeholder{color:var(--primary-border)}
+.field{margin-bottom:14px}
+.field-label{font-size:12px;color:var(--text-sub);margin-bottom:6px;font-weight:600}
+.input{
+  width:100%;border:1px solid #E5EDF9;border-radius:12px;padding:10px 12px;
+  font-size:15px;color:var(--text-main);background:#F8FBFF;outline:none;
+  transition:border-color .15s, background .15s;
+}
+.input:focus{border-color:var(--primary);background:#fff;box-shadow:0 0 0 3px var(--primary-soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  border:1px solid var(--primary-border);
+  background:#F8FBFF;color:var(--primary-deep);
+  border-radius:999px;padding:8px 14px;font-size:14px;
+  cursor:pointer;font-weight:500;
+  transition:all .15s ease;
+}
+.chip.active{
+  background:var(--primary-dark);color:#fff;border-color:var(--primary-dark);
+  box-shadow:0 4px 12px var(--primary-shadow);
+}
+.chip.impulse{border-color:var(--amber-border);background:var(--amber-bg);color:var(--amber-text)}
+.chip.impulse.active{background:var(--amber);color:#fff;border-color:var(--amber);box-shadow:0 4px 12px rgba(245,158,11,.28)}
+.quick-chip{
+  border:1px solid #E5EDF9;background:#fff;color:#334155;
+  border-radius:999px;padding:5px 10px;font-size:12px;cursor:pointer;font-weight:500;
+}
+.quick-chip:active{background:var(--primary-soft);border-color:var(--primary-border);color:var(--primary-deep)}
+.primary-btn{
+  width:100%;border:none;border-radius:14px;padding:13px;
+  font-size:16px;font-weight:700;
+  background:var(--primary-grad);color:#fff;cursor:pointer;margin-top:4px;
+  box-shadow:0 6px 16px var(--primary-shadow);
+  transition:transform .12s ease, filter .2s ease;
+}
+.primary-btn:active{transform:scale(.98)}
+.summary-row{display:flex;gap:12px;margin-bottom:14px}
+.mini-card{
+  flex:1;background:var(--card);border-radius:16px;padding:14px;
+  box-shadow:0 6px 22px rgba(37,99,235,.06);
+}
+.mini-label{font-size:12px;color:var(--text-sub)}
+.mini-value{font-size:20px;font-weight:700;color:var(--primary-deep);margin-top:4px;font-variant-numeric:tabular-nums}
+.mini-value.blue{color:var(--primary-dark)}
+.mini-value.accent{color:var(--primary-dark)}
+.card-title{
+  font-size:15px;font-weight:700;color:var(--primary-deep);
+  margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+}
+.list-item{
+  display:flex;align-items:center;gap:10px;padding:10px 0;
+  border-bottom:1px solid var(--line-soft);cursor:pointer;
+}
+.list-item:last-child{border-bottom:none}
+.li-main{flex:1;min-width:0}
+.li-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.daily-name{font-weight:600;color:var(--text-main);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li-amount{font-weight:700;color:var(--primary-deep);flex-shrink:0;font-variant-numeric:tabular-nums}
+.li-bottom{display:flex;justify-content:space-between;margin-top:4px;gap:6px;align-items:center;flex-wrap:wrap}
+.li-note{font-size:12px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li-date{font-size:12px;color:var(--text-muted);flex-shrink:0;margin-left:auto;font-variant-numeric:tabular-nums}
+.cat-badge{
+  font-size:11px;background:var(--primary-soft);color:var(--primary-deep);
+  border-radius:6px;padding:2px 6px;font-weight:600;flex-shrink:0;
+}
+.impulse-badge{
+  font-size:11px;background:var(--amber-bg);color:var(--amber-text);
+  border:1px solid var(--amber-border);border-radius:6px;padding:1px 6px;font-weight:600;flex-shrink:0;
+}
+.li-del{
+  border:none;background:#FEF2F2;color:#EF4444;
+  width:28px;height:28px;border-radius:50%;font-size:16px;line-height:1;cursor:pointer;flex-shrink:0;
+}
+.item-row{display:grid;grid-template-columns:1fr 88px 32px;gap:8px;margin-bottom:8px;align-items:center}
+.remove-item{
+  border:none;background:#FEF2F2;color:#EF4444;
+  width:32px;height:32px;border-radius:10px;font-size:18px;cursor:pointer;
+}
+.ghost-btn{
+  display:block;text-align:center;border:1px dashed var(--primary-border);
+  background:var(--primary-soft);color:var(--primary-dark);
+  border-radius:12px;padding:9px 14px;font-size:14px;font-weight:600;
+  cursor:pointer;margin-top:4px;width:100%;
+}
+.total-row{display:flex;justify-content:space-between;align-items:center;padding:12px 4px;margin-bottom:8px;font-weight:600;color:#374151}
+.total-value{font-size:22px;font-weight:800;color:var(--primary-dark);font-variant-numeric:tabular-nums}
+.cook-record{padding:12px 0;border-bottom:1px solid var(--line-soft);cursor:pointer}
+.cook-record:last-child{border-bottom:none}
+.cook-record-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cook-record-name{font-weight:700;color:var(--text-main)}
+.cook-record-total{font-weight:700;color:var(--primary-dark);flex-shrink:0;font-variant-numeric:tabular-nums}
+.cook-record-items{font-size:12px;color:var(--text-sub);margin-top:4px}
+.record-actions{display:flex;gap:8px;margin-top:6px}
+.mini-action{border:none;border-radius:8px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer}
+.mini-action.edit{background:var(--primary-soft);color:var(--primary-dark)}
+.mini-action.del{background:#FEF2F2;color:#EF4444}
+.tabbar{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:520px;display:flex;
+  background:rgba(255,255,255,.96);backdrop-filter:blur(14px);
+  border-top:1px solid #E8F1FB;
+  padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:20;
+}
+.tab-btn{
+  flex:1;border:none;background:transparent;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:5px 0;color:#9AA8BA;font-size:11px;cursor:pointer;font-weight:500;
+  transition:color .2s ease;
+}
+.tab-btn .tab-icon{width:22px;height:22px;display:flex;align-items:center;justify-content:center}
+.tab-btn .tab-icon svg{width:22px;height:22px}
+.tab-btn.active{color:var(--primary-dark);font-weight:700}
+.tab-btn.active .tab-icon svg{stroke-width:2.1}
+.bar-row{display:grid;grid-template-columns:64px 1fr 72px;gap:8px;align-items:center;margin-bottom:10px}
+.bar-label{font-size:13px;color:#374151;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{height:10px;background:var(--primary-track);border-radius:999px;overflow:hidden}
+.bar-track.accent{background:var(--primary-track)}
+.bar-track.orange{background:var(--amber-bg)}
+.bar-fill{height:100%;background:var(--primary-grad-bar);border-radius:999px;transition:width .3s}
+.bar-fill.accent{background:var(--primary-grad-bar)}
+.bar-fill.orange{background:linear-gradient(90deg,#FCD34D,#F59E0B)}
+.bar-value{font-size:12px;color:var(--text-sub);text-align:right;font-variant-numeric:tabular-nums}
+.big-stat{text-align:center;padding:8px 0 16px;border-bottom:1px solid var(--line-soft);margin-bottom:14px}
+.big-stat-label{font-size:12px;color:var(--text-sub)}
+.big-stat-value{font-size:28px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
+.cook-stats{display:flex;gap:10px;margin-bottom:14px}
+.cook-stats .mini-card{padding:12px;box-shadow:none;background:#F8FBFF}
+.cook-stats .mini-value{font-size:17px}
+.section-title{font-size:13px;font-weight:700;color:var(--text-sub);margin:18px 4px 8px;letter-spacing:.5px}
+.sub-title{font-size:13px;font-weight:700;color:#374151;margin:10px 0}
+.empty{text-align:center;color:var(--text-muted);font-size:13px;padding:20px 0}
+.hint{text-align:center;font-size:12px;color:var(--text-muted);padding:12px 0}
+.settings-desc{font-size:13px;color:var(--text-sub);margin:0 0 12px}
+.danger-btn{
+  width:100%;border:none;border-radius:14px;padding:12px;
+  background:#FEF2F2;color:#DC2626;font-weight:700;font-size:15px;cursor:pointer;
+}
+.field-row{display:flex;gap:10px}
+.field-row .field{flex:1}
+.toast{
+  position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(10px);
+  background:rgba(30,58,138,.92);color:#fff;padding:10px 18px;border-radius:999px;
+  font-size:13px;opacity:0;pointer-events:none;transition:all .25s;z-index:50;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.segmented{display:flex;background:var(--primary-soft);border-radius:12px;padding:4px;margin-bottom:12px}
+.segmented button{
+  flex:1;border:none;background:transparent;padding:8px;border-radius:9px;
+  font-size:13px;color:var(--primary-deep);font-weight:600;cursor:pointer;
+}
+.segmented button.active{background:#fff;color:var(--primary-dark);box-shadow:0 2px 8px var(--primary-shadow)}
+.day-card{
+  background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px;
+  box-shadow:0 6px 22px rgba(37,99,235,.06);cursor:pointer;
+}
+.day-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.day-date{font-weight:700;color:var(--primary-deep);font-size:15px}
+.day-sub{font-size:12px;color:var(--text-muted);margin-top:2px}
+.day-total{font-weight:800;color:var(--primary-dark);font-size:17px;font-variant-numeric:tabular-nums}
+.meal-line{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line-soft)}
+.meal-line:last-child{border-bottom:none}
+.meal-type{
+  font-size:11px;font-weight:700;color:var(--primary-deep);
+  background:var(--primary-soft);border-radius:6px;padding:2px 6px;flex-shrink:0;
+}
+.meal-type.buy{color:var(--warm-text);background:var(--warm-bg)}
+.meal-name{flex:1;font-size:14px;color:#374151;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meal-price{font-size:14px;font-weight:700;color:var(--text-main);font-variant-numeric:tabular-nums}
+.day-more{font-size:12px;color:var(--primary-dark);text-align:right;margin-top:8px;font-weight:600}
+.detail-meal{padding:10px 0;border-bottom:1px solid #EAF2FD}
+.detail-meal:last-child{border-bottom:none}
+.detail-meal-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.detail-meal-name{font-weight:600;color:#374151;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.detail-meal-price{font-weight:700;color:var(--text-main);font-variant-numeric:tabular-nums;flex-shrink:0}
+.detail-items{font-size:12px;color:var(--text-sub);margin-top:4px}
+.badge{
+  font-size:10px;border-radius:5px;padding:1px 5px;
+  background:var(--primary-soft);color:var(--primary-deep);font-weight:600;margin-left:4px;
+}
+.badge.buy{background:var(--warm-bg);color:var(--warm-text)}
+.meal-form-total{display:flex;justify-content:space-between;align-items:center;padding:8px 4px;font-weight:600;color:#374151}
+.meal-form-total .total-value{font-size:20px}
+.back-btn{
+  display:inline-flex;align-items:center;gap:6px;border:none;
+  background:var(--primary-soft);color:var(--primary-dark);
+  border-radius:12px;padding:8px 12px;font-size:14px;font-weight:700;
+  cursor:pointer;margin-bottom:12px;
+}
+.meal-section-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;font-weight:700;color:var(--primary-deep)}
+.budget-card{margin-bottom:14px}
+.budget-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-size:13px}
+.budget-label{color:var(--text-sub);font-weight:600}
+.budget-num{font-weight:700;color:var(--primary-deep);font-variant-numeric:tabular-nums}
+.budget-bar{height:10px;background:var(--primary-track);border-radius:999px;overflow:hidden}
+.budget-fill{height:100%;background:var(--primary-grad-bar);border-radius:999px;transition:width .3s}
+.budget-fill.warn{background:linear-gradient(90deg,#FBBF24,#F59E0B)}
+.budget-fill.over{background:linear-gradient(90deg,#F87171,#EF4444)}
+.budget-sub{font-size:11px;color:var(--text-muted);margin-top:6px}
+.trend-wrap{display:flex;align-items:flex-end;gap:4px;height:120px;padding:8px 0 0}
+.trend-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.trend-bar{
+  width:100%;max-width:22px;background:var(--primary-grad-bar);
+  border-radius:4px 4px 0 0;min-height:2px;transition:height .3s;
+}
+.trend-label{font-size:9px;color:var(--text-muted);margin-top:4px;white-space:nowrap}
+.edit-bar{
+  display:flex;justify-content:space-between;align-items:center;
+  background:var(--amber-bg);border:1px solid var(--amber-border);
+  border-radius:12px;padding:8px 12px;margin-bottom:12px;
+  font-size:13px;color:var(--amber-text);font-weight:600;
+}
+.edit-cancel{
+  border:none;background:#fff;color:var(--amber-text);
+  border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;
+}
+.streak-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  background:var(--primary-soft);color:var(--primary-deep);
+  border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;
+}
+.diff-badge{font-size:12px;font-weight:700;border-radius:8px;padding:2px 8px;display:inline-block;margin-top:4px}
+.diff-badge.up{background:#FEF2F2;color:#DC2626}
+.diff-badge.down{background:var(--primary-soft);color:var(--primary-dark)}
+.diff-badge.same{background:#F3F4F6;color:#6B7280}
+.impulse-summary{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line-soft)}
+.impulse-summary:last-child{border-bottom:none}
+.impulse-key{font-size:13px;color:var(--text-sub);font-weight:600}
+.impulse-val{font-size:15px;font-weight:700;color:var(--text-main);font-variant-numeric:tabular-nums}
+.impulse-val.orange{color:#D97706}
+.filter-row{display:flex;gap:8px;margin-bottom:10px;align-items:center}
+.filter-row .input{flex:1;min-width:0}
+.small-btn{
+  border:none;background:var(--primary-soft);color:var(--primary-dark);
+  border-radius:10px;padding:9px 10px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;
+}
+.quick-block{margin-top:8px}
+.quick-block .chips{margin-top:6px}
+.source-split{display:flex;justify-content:space-between;gap:10px;margin-bottom:10px}
+.source-box{flex:1;background:#F8FBFF;border-radius:12px;padding:10px}
+.source-box .mini-label{font-size:11px}
+.source-box .src-val{font-size:16px;font-weight:700;color:var(--text-main);margin-top:2px;font-variant-numeric:tabular-nums}
+.source-box .src-sub{font-size:11px;color:var(--text-muted);margin-top:2px}
+.source-bar{display:flex;height:100%;border-radius:999px;overflow:hidden}
+.source-bar .self{height:100%;background:var(--primary-grad-bar)}
+.source-bar .buy{height:100%;background:linear-gradient(90deg,#FDBA74,#F59E0B)}
+.warn-text{color:var(--amber-text);font-weight:600}
+.stat-line{display:flex;justify-content:space-between;padding:6px 0;font-size:13px;color:#4B5563}
+</style>
+</head>
+<body data-theme="daily">
+<div class="app">
+  <header class="topbar">
+    <h1 id="pageTitle">日常小记</h1>
+    <span class="sub" id="subTitle"></span>
+  </header>
+  <main id="content"></main>
+  <nav class="tabbar">
+    <button class="tab-btn active" data-tab="daily">
+      <span class="tab-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H18a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5.5A1.5 1.5 0 0 1 4 18.5v-13Z"/>
+          <path d="M8 8h8M8 12h6M8 16h4"/>
+        </svg>
+      </span>
+      日常
+    </button>
+    <button class="tab-btn" data-tab="meals">
+      <span class="tab-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3.5 12h17a8.5 8.5 0 0 1-17 0Z"/>
+          <path d="M8.5 20h7"/>
+          <path d="M15 4l3 5M18.5 3.5l-1 2"/>
+        </svg>
+      </span>
+      食记
+    </button>
+    <button class="tab-btn" data-tab="stats">
+      <span class="tab-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 19V11M12 19V5M19 19v-8"/>
+          <path d="M3.5 19h17"/>
+        </svg>
+      </span>
+      统计
+    </button>
+    <button class="tab-btn" data-tab="settings">
+      <span class="tab-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+        </svg>
+      </span>
+      设置
+    </button>
+  </nav>
+</div>
+
+<script>
+const DB_NAME = 'xiaoguo_accounting_db';
+const DB_VERSION = 1;
+const STORE_NAME = 'kv';
+const DATA_KEY = 'app_data';
+const LS_FALLBACK_KEY = 'xiaoguo_accounting_v3';
+
+const DAILY_CATS = ['买菜','零食饮料','日用百货','服饰鞋包','交通出行','话费网费','学习办公','娱乐休闲','医疗健康','人情礼物','其他'];
+
+let data = {
+  daily: [],
+  meals: [],
+  favoriteIngredients: [],
+  settings: { monthlyBudget: 0, dailyMealBudget: 0, lastBackupAt: 0 }
+};
+
+let db = null;
+let useFallbackLS = false;
+
+const state = {
+  tab: 'daily',
+  dailyCat: '买菜',
+  dailyImpulse: false,
+  dailyFilterMonth: '',
+  dailySearch: '',
+  statsType: 'daily',
+  range: 'day',
+  anchorDate: todayStr(),
+  dailyDetailDate: null,
+  mealDetailDate: null,
+  mealForm: null,
+  mealFilterMonth: '',
+  mealSearch: '',
+  editingDailyId: null,
+  editingMealId: null,
+  showImpulseDetail: false
+};
+
+function todayStr(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function fmtDate(d){
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function round2(n){
+  const x = Number(n);
+  if(!isFinite(x)) return 0;
+  return Math.round((x + Number.EPSILON) * 100) / 100;
+}
+function sum2(arr, getter){
+  let cents = 0;
+  for(const item of arr){
+    const v = getter ? getter(item) : item;
+    const x = Number(v);
+    if(isFinite(x)) cents += Math.round(x * 100);
+  }
+  return cents / 100;
+}
+function escapeHtml(str){
+  return String(str ?? '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+}
+function validDateStr(s){
+  if(typeof s !== 'string') return todayStr();
+  if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  return todayStr();
+}
+function defaultMealType(){
+  const h = new Date().getHours();
+  if(h < 10) return '早餐';
+  if(h < 15) return '午餐';
+  if(h < 21) return '晚餐';
+  return '加餐';
+}
+function initMealForm(){
+  if(!state.mealForm){
+    state.mealForm = {
+      date: todayStr(),
+      mealType: defaultMealType(),
+      source: '自煮',
+      name: '',
+      price: '',
+      items: [{name:'', cost:''}]
+    };
+  }
+}
+function formatDateTime(ts){
+  if(!ts) return '从未备份';
+  const d = new Date(ts);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+function formatDateLabel(date){
+  const [y,m,d] = date.split('-').map(Number);
+  const dt = new Date(y, m-1, d);
+  const week = ['日','一','二','三','四','五','六'][dt.getDay()];
+  return `${m}月${d}日 周${week}`;
+}
+
+// ---------- Data Cleaning ----------
+function sanitizeDailyItem(x){
+  if(!x || typeof x !== 'object') return null;
+  const amount = round2(x.amount);
+  if(!(amount > 0)) return null;
+  return {
+    id: x.id ? String(x.id) : uid(),
+    amount,
+    name: String(x.name || x.category || '未命名').trim().slice(0,80),
+    category: DAILY_CATS.includes(x.category) ? x.category : '其他',
+    date: validDateStr(x.date),
+    note: String(x.note || '').trim().slice(0,200),
+    impulse: !!x.impulse,
+    createdAt: Number(x.createdAt) || Date.now()
+  };
+}
+function sanitizeMealItem(x){
+  if(!x || typeof x !== 'object') return null;
+  const name = String(x.name || '').trim().slice(0,80);
+  if(!name) return null;
+  const source = (x.source === '觅食' || x.source === '买的') ? '觅食' : '自煮';
+  const mealType = ['早餐','午餐','晚餐','加餐'].includes(x.mealType) ? x.mealType : '加餐';
+  let items = [];
+  let total = 0;
+  if(source === '自煮'){
+    items = (Array.isArray(x.items) ? x.items : [])
+      .map(it => ({
+        name: String((it && it.name) || '').trim().slice(0,60),
+        cost: round2(it && it.cost)
+      }))
+      .filter(it => it.name && it.cost >= 0);
+    total = sum2(items, it => it.cost);
+  } else {
+    total = round2(x.total);
+    if(!(total > 0)) return null;
+  }
+  return {
+    id: x.id ? String(x.id) : uid(),
+    date: validDateStr(x.date),
+    mealType,
+    source,
+    name,
+    items,
+    total,
+    createdAt: Number(x.createdAt) || Date.now()
+  };
+}
+function sanitizeData(p){
+  const safe = { daily: [], meals: [], favoriteIngredients: [], settings: { monthlyBudget: 0, dailyMealBudget: 0, lastBackupAt: 0 } };
+  if(!p || typeof p !== 'object') return safe;
+  if(Array.isArray(p.daily)){
+    safe.daily = p.daily.map(sanitizeDailyItem).filter(Boolean);
+  }
+  if(Array.isArray(p.meals)){
+    safe.meals = p.meals.map(sanitizeMealItem).filter(Boolean);
+  }
+  if(Array.isArray(p.favoriteIngredients)){
+    safe.favoriteIngredients = p.favoriteIngredients
+      .map(it => ({
+        name: String((it && it.name) || '').trim().slice(0,60),
+        cost: round2(it && it.cost)
+      }))
+      .filter(it => it.name && it.cost >= 0)
+      .slice(0, 24);
+  }
+  if(p.settings && typeof p.settings === 'object'){
+    safe.settings.monthlyBudget = Math.max(0, round2(p.settings.monthlyBudget));
+    safe.settings.dailyMealBudget = Math.max(0, round2(p.settings.dailyMealBudget));
+    safe.settings.lastBackupAt = Number(p.settings.lastBackupAt) || 0;
+  }
+  return safe;
+}
+
+// ---------- IndexedDB Storage ----------
+function openDB(){
+  return new Promise((resolve, reject) => {
+    if(!('indexedDB' in window)){
+      reject(new Error('no indexedDB'));
+      return;
+    }
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = e => {
+      const d = e.target.result;
+      if(!d.objectStoreNames.contains(STORE_NAME)){
+        d.createObjectStore(STORE_NAME);
+      }
+    };
+    req.onsuccess = e => { db = e.target.result; resolve(db); };
+    req.onerror = () => reject(req.error || new Error('open failed'));
+  });
+}
+function idbGet(key){
+  return new Promise((resolve, reject) => {
+    if(!db){ reject(new Error('no db')); return; }
+    const tx = db.transaction(STORE_NAME, 'readonly');
+    const req = tx.objectStore(STORE_NAME).get(key);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+function idbSet(key, val){
+  return new Promise((resolve, reject) => {
+    if(!db){ reject(new Error('no db')); return; }
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    const req = tx.objectStore(STORE_NAME).put(val, key);
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+}
+async function initStorage(){
+  try{
+    await openDB();
+    const stored = await idbGet(DATA_KEY);
+    if(stored){
+      data = sanitizeData(stored);
+      return;
+    }
+    const oldRaw = localStorage.getItem(LS_FALLBACK_KEY);
+    if(oldRaw){
+      try{
+        data = sanitizeData(JSON.parse(oldRaw));
+        await idbSet(DATA_KEY, data);
+        localStorage.removeItem(LS_FALLBACK_KEY);
+        return;
+      }catch(e){ console.error(e); }
+    }
+  }catch(e){
+    console.warn('IndexedDB unavailable, fallback to localStorage', e);
+    useFallbackLS = true;
+    try{
+      const raw = localStorage.getItem(LS_FALLBACK_KEY);
+      if(raw) data = sanitizeData(JSON.parse(raw));
+    }catch(err){ console.error(err); }
+  }
+}
+function save(){
+  data = sanitizeData(data);
+  if(useFallbackLS){
+    try{
+      localStorage.setItem(LS_FALLBACK_KEY, JSON.stringify(data));
+      return Promise.resolve();
+    }catch(e){
+      alert('保存失败，浏览器存储可能受限');
+      return Promise.reject(e);
+    }
+  }
+  return idbSet(DATA_KEY, data).catch(e => {
+    console.error(e);
+    alert('保存失败，请检查浏览器存储权限');
+    throw e;
+  });
+}
+
+let toastTimer;
+function toast(msg){
+  let el = document.getElementById('toast');
+  if(!el){ el = document.createElement('div'); el.id='toast'; el.className='toast'; document.body.appendChild(el); }
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('show'), 1800);
+}
+
+function getRange(range, anchor){
+  const [y,m,d] = anchor.split('-').map(Number);
+  const base = new Date(y, m-1, d);
+  if(range === 'day'){
+    return { start: anchor, end: anchor, label: formatDateLabel(anchor) };
+  }
+  if(range === 'week'){
+    const diff = (base.getDay() + 6) % 7;
+    const s = new Date(y, m-1, d - diff);
+    const e = new Date(s.getFullYear(), s.getMonth(), s.getDate() + 6);
+    return { start: fmtDate(s), end: fmtDate(e), label: `${s.getMonth()+1}.${s.getDate()} - ${e.getMonth()+1}.${e.getDate()}` };
+  }
+  const s = new Date(y, m-1, 1);
+  const e = new Date(y, m, 0);
+  return { start: fmtDate(s), end: fmtDate(e), label: `${y}年${m}月` };
+}
+function groupByDate(list){
+  const map = {};
+  list.forEach(x => { if(!map[x.date]) map[x.date] = []; map[x.date].push(x); });
+  return Object.entries(map).sort((a,b)=>b[0].localeCompare(a[0]));
+}
+const mealOrder = { '早餐': 1, '午餐': 2, '晚餐': 3, '加餐': 4 };
+function sortMeals(list){
+  return [...list].sort((a,b)=>(mealOrder[a.mealType]||9)-(mealOrder[b.mealType]||9) || (a.createdAt||0)-(b.createdAt||0));
+}
+function calcStreak(){
+  const dates = new Set();
+  data.daily.forEach(x => dates.add(x.date));
+  data.meals.forEach(x => dates.add(x.date));
+  if(dates.size === 0) return 0;
+  let d = new Date();
+  if(!dates.has(fmtDate(d))){
+    d.setDate(d.getDate() - 1);
+    if(!dates.has(fmtDate(d))) return 0;
+  }
+  let streak = 0;
+  while(dates.has(fmtDate(d))){
+    streak++;
+    d.setDate(d.getDate() - 1);
+  }
+  return streak;
+}
+function budgetFillClass(ratio){
+  if(ratio >= 1) return 'over';
+  if(ratio >= 0.8) return 'warn';
+  return '';
+}
+function saveFavoriteIngredient(name, cost){
+  const n = String(name || '').trim().slice(0,60);
+  const c = round2(cost);
+  if(!n || !(c >= 0)) return;
+  data.favoriteIngredients = (data.favoriteIngredients || []).filter(it => it.name !== n);
+  data.favoriteIngredients.unshift({ name: n, cost: c });
+  data.favoriteIngredients = data.favoriteIngredients.slice(0, 24);
+}
+
+function updateTheme(){
+  let theme = 'daily';
+  if(state.tab === 'meals') theme = 'meal';
+  else if(state.tab === 'stats') theme = state.statsType === 'meal' ? 'meal' : 'daily';
+  document.body.dataset.theme = theme;
+}
+
+function render(){
+  updateTheme();
+  const content = document.getElementById('content');
+  document.getElementById('subTitle').textContent = todayStr().replace(/-/g,'.');
+  if(state.tab === 'daily'){ document.getElementById('pageTitle').textContent='日常小记'; renderDaily(content); }
+  else if(state.tab === 'meals'){ document.getElementById('pageTitle').textContent='食记'; renderMeals(content); }
+  else if(state.tab === 'stats'){
+    if(state.statsType === 'meal' && state.mealDetailDate){
+      document.getElementById('pageTitle').textContent='当日食记';
+    } else if(state.statsType === 'daily' && state.dailyDetailDate){
+      document.getElementById('pageTitle').textContent='当日小记';
+    } else {
+      document.getElementById('pageTitle').textContent='统计';
+    }
+    renderStats(content);
+  }
+  else { document.getElementById('pageTitle').textContent='设置'; renderSettings(content); }
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===state.tab));
+}
+
+function renderDaily(container){
+  const today = todayStr();
+  const month = today.slice(0,7);
+  const todayTotal = sum2(data.daily.filter(x=>x.date===today), x=>x.amount);
+  const monthTotal = sum2(data.daily.filter(x=>x.date.startsWith(month)), x=>x.amount);
+
+  const editing = state.editingDailyId ? data.daily.find(x=>x.id===state.editingDailyId) : null;
+  const ev = {
+    amount: editing ? editing.amount : '',
+    name: editing ? (editing.name || '') : '',
+    date: editing ? (editing.date || today) : today,
+    note: editing ? (editing.note || '') : '',
+    category: state.dailyCat,
+    impulse: !!state.dailyImpulse
+  };
+
+  const totalDailyCount = data.daily.length;
+  let filtered = data.daily;
+  if(state.dailyFilterMonth){
+    filtered = filtered.filter(x => x.date.startsWith(state.dailyFilterMonth));
+  }
+  if(state.dailySearch.trim()){
+    const q = state.dailySearch.trim().toLowerCase();
+    filtered = filtered.filter(x =>
+      (x.name || '').toLowerCase().includes(q) ||
+      (x.note || '').toLowerCase().includes(q) ||
+      (x.category || '').toLowerCase().includes(q)
+    );
+  }
+  const hasFilter = !!state.dailyFilterMonth || !!state.dailySearch.trim();
+  const displayList = hasFilter ? filtered.slice(0, 200) : filtered.slice(0, 20);
+
+  let budgetHtml = '';
+  if(data.settings.monthlyBudget > 0){
+    const ratio = monthTotal / data.settings.monthlyBudget;
+    const remaining = data.settings.monthlyBudget - monthTotal;
+    const [y,m] = month.split('-').map(Number);
+    const daysInMonth = new Date(y, m, 0).getDate();
+    const dayOfMonth = new Date().getDate();
+    const daysLeft = Math.max(1, daysInMonth - dayOfMonth + 1);
+    const perDay = remaining / daysLeft;
+    budgetHtml = `
+      <div class="card budget-card">
+        <div class="budget-head">
+          <span class="budget-label">本月预算</span>
+          <span class="budget-num">¥${monthTotal.toFixed(2)} / ¥${data.settings.monthlyBudget.toFixed(2)}</span>
+        </div>
+        <div class="budget-bar"><div class="budget-fill ${budgetFillClass(ratio)}" style="width:${Math.min(100, ratio*100).toFixed(1)}%"></div></div>
+        <div class="budget-sub">
+          ${remaining >= 0
+            ? `还剩 ¥${remaining.toFixed(2)}，剩余 ${daysLeft} 天，每天可用约 ¥${perDay.toFixed(2)}`
+            : `已超支 ¥${Math.abs(remaining).toFixed(2)}`}
+        </div>
+      </div>`;
+  }
+
+  container.innerHTML = `
+    ${editing ? `<div class="edit-bar"><span>正在编辑：${escapeHtml(editing.name || '记录')}</span><button class="edit-cancel" id="dailyEditCancel">取消</button></div>` : ''}
+    <div class="card">
+      <div class="amount-input-wrap">
+        <span class="currency">¥</span>
+        <input id="dailyAmount" class="amount-input" type="number" inputmode="decimal" value="${ev.amount}" placeholder="0.00" step="0.01" min="0">
+      </div>
+      <div class="field">
+        <div class="field-label">记点什么</div>
+        <input id="dailyName" class="input" type="text" value="${escapeHtml(ev.name)}" placeholder="">
+      </div>
+      <div class="field">
+        <div class="field-label">分类</div>
+        <div class="chips" id="dailyCats">
+          ${DAILY_CATS.map(c=>`<button class="chip ${ev.category===c?'active':''}" data-cat="${c}">${c}</button>`).join('')}
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label">标签（可选）</div>
+        <div class="chips" id="dailyTags">
+          <button class="chip impulse ${ev.impulse?'active':''}" id="impulseChip">🚩 冲动消费</button>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <div class="field-label">日期</div>
+          <input id="dailyDate" class="input" type="date" value="${ev.date}">
+        </div>
+        <div class="field">
+          <div class="field-label">备注</div>
+          <input id="dailyNote" class="input" type="text" value="${escapeHtml(ev.note)}" placeholder="可选">
+        </div>
+      </div>
+      <button class="primary-btn" id="dailySave">${editing ? '更新这笔' : '记下这笔'}</button>
+    </div>
+    ${budgetHtml}
+    <div class="summary-row">
+      <div class="mini-card"><div class="mini-label">今日支出</div><div class="mini-value">¥${todayTotal.toFixed(2)}</div></div>
+      <div class="mini-card"><div class="mini-label">本月支出</div><div class="mini-value blue">¥${monthTotal.toFixed(2)}</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">
+        <span>${hasFilter ? '筛选流水' : '近期流水'}</span>
+        <span class="streak-badge">已记录 ${calcStreak()} 天</span>
+      </div>
+      <div class="filter-row">
+        <input type="month" id="dailyMonthFilter" class="input" value="${state.dailyFilterMonth}">
+        <button class="small-btn" id="dailyClearFilter">全部/清除</button>
+      </div>
+      <div class="filter-row">
+        <input type="text" id="dailySearch" class="input" value="${escapeHtml(state.dailySearch)}" placeholder="搜名称 / 备注 / 分类">
+      </div>
+      <div class="hint" style="padding:0 0 8px;text-align:left">
+        ${hasFilter
+          ? `匹配 ${filtered.length} 笔${filtered.length > 200 ? '（仅显示前 200 笔）' : ''}`
+          : `共 ${totalDailyCount} 笔，默认显示最近 20 笔；可用上方月份或搜索查历史`}
+      </div>
+      <div class="list" id="dailyList">
+        ${displayList.length===0 ? '<div class="empty">没有符合条件的记录</div>' : displayList.map(item=>`
+          <div class="list-item" data-id="${item.id}">
+            <div class="li-main">
+              <div class="li-top">
+                <span class="daily-name">${escapeHtml(item.name || item.category || '未命名')}</span>
+                <span class="li-amount">¥${Number(item.amount).toFixed(2)}</span>
+              </div>
+              <div class="li-bottom">
+                <span class="cat-badge">${escapeHtml(item.category || '其他')}</span>
+                ${item.impulse ? '<span class="impulse-badge">冲动消费</span>' : ''}
+                <span class="li-note">${escapeHtml(item.note||'')}</span>
+                <span class="li-date">${item.date.slice(5)}</span>
+              </div>
+            </div>
+            <button class="li-del" data-del-daily="${item.id}">×</button>
+          </div>`).join('')}
+      </div>
+      ${displayList.length > 0 ? '<div class="hint" style="padding:8px 0 0">点某笔可编辑</div>' : ''}
+    </div>`;
+
+  document.getElementById('dailyCats').addEventListener('click', e=>{
+    const btn = e.target.closest('.chip'); if(!btn) return;
+    state.dailyCat = btn.dataset.cat;
+    document.querySelectorAll('#dailyCats .chip').forEach(c=>c.classList.toggle('active', c===btn));
+  });
+  document.getElementById('impulseChip').addEventListener('click', e=>{
+    state.dailyImpulse = !state.dailyImpulse;
+    e.currentTarget.classList.toggle('active', state.dailyImpulse);
+  });
+  document.getElementById('dailyMonthFilter').addEventListener('change', e=>{
+    state.dailyFilterMonth = e.target.value || '';
+    render();
+  });
+  document.getElementById('dailySearch').addEventListener('input', e=>{
+    state.dailySearch = e.target.value;
+    const pos = e.target.selectionStart;
+    render();
+    const inp = document.getElementById('dailySearch');
+    if(inp){ inp.focus(); try{ inp.setSelectionRange(pos, pos); }catch(err){} }
+  });
+  document.getElementById('dailyClearFilter').addEventListener('click', ()=>{
+    state.dailyFilterMonth = '';
+    state.dailySearch = '';
+    render();
+  });
+  document.getElementById('dailySave').addEventListener('click', saveDaily);
+  const cancelBtn = document.getElementById('dailyEditCancel');
+  if(cancelBtn) cancelBtn.addEventListener('click', ()=>{
+    state.editingDailyId = null;
+    state.dailyImpulse = false;
+    render();
+  });
+  document.getElementById('dailyList').addEventListener('click', e=>{
+    const del = e.target.closest('[data-del-daily]');
+    if(del){
+      if(confirm('删除这笔记录？')){
+        data.daily = data.daily.filter(x=>x.id!==del.dataset.delDaily);
+        if(state.editingDailyId === del.dataset.delDaily){
+          state.editingDailyId = null;
+          state.dailyImpulse = false;
+        }
+        save().then(()=>{ render(); }).catch(()=>{});
+      }
+      return;
+    }
+    const item = e.target.closest('.list-item');
+    if(item && item.dataset.id){
+      const target = data.daily.find(x=>x.id===item.dataset.id);
+      state.editingDailyId = item.dataset.id;
+      if(target){
+        state.dailyCat = target.category || '买菜';
+        state.dailyImpulse = !!target.impulse;
+      }
+      render();
+    }
+  });
+}
+
+function saveDaily(){
+  const amount = round2(document.getElementById('dailyAmount').value);
+  if(!(amount > 0)){ alert('请输入正确的金额'); return; }
+  const name = document.getElementById('dailyName').value.trim();
+  if(!name){ alert('写一下记了什么吧'); return; }
+  const date = document.getElementById('dailyDate').value || todayStr();
+  const note = document.getElementById('dailyNote').value.trim();
+  const isEdit = !!state.editingDailyId;
+
+  if(isEdit){
+    const idx = data.daily.findIndex(x=>x.id===state.editingDailyId);
+    if(idx >= 0){
+      data.daily[idx] = {
+        ...data.daily[idx],
+        amount,
+        name,
+        category: state.dailyCat,
+        date,
+        note,
+        impulse: !!state.dailyImpulse
+      };
+    }
+    state.editingDailyId = null;
+  } else {
+    data.daily.unshift({
+      id: uid(),
+      amount,
+      name,
+      category: state.dailyCat,
+      date,
+      note,
+      impulse: !!state.dailyImpulse,
+      createdAt: Date.now()
+    });
+  }
+  state.dailyImpulse = false;
+  save().then(()=>{ render(); toast(isEdit ? '已更新' : '已记下'); }).catch(()=>{ render(); });
+}
+
+// ---------- Meals / 食记 ----------
+function getRecentDishes(limit = 8){
+  const seen = new Set();
+  const out = [];
+  const sorted = [...data.meals].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  for(const m of sorted){
+    const key = `${m.source}|${m.name}`;
+    if(seen.has(key)) continue;
+    seen.add(key);
+    out.push(m);
+    if(out.length >= limit) break;
+  }
+  return out;
+}
+
+function renderMeals(container){
+  initMealForm();
+  const f = state.mealForm;
+  const mealTypes = ['早餐','午餐','晚餐','加餐'];
+  const sources = ['自煮','觅食'];
+  const isHomemade = f.source === '自煮';
+  const total = isHomemade
+    ? sum2(f.items, it => parseFloat(it.cost) || 0)
+    : round2(parseFloat(f.price) || 0);
+  const today = todayStr();
+  const todayMealTotal = sum2(data.meals.filter(x=>x.date===today), x=>x.total);
+  const editingMeal = state.editingMealId ? data.meals.find(x=>x.id===state.editingMealId) : null;
+
+  let budgetHtml = '';
+  if(data.settings.dailyMealBudget > 0){
+    const ratio = todayMealTotal / data.settings.dailyMealBudget;
+    const remaining = data.settings.dailyMealBudget - todayMealTotal;
+    budgetHtml = `
+      <div class="card budget-card">
+        <div class="budget-head">
+          <span class="budget-label">今日食记预算</span>
+          <span class="budget-num">¥${todayMealTotal.toFixed(2)} / ¥${data.settings.dailyMealBudget.toFixed(2)}</span>
+        </div>
+        <div class="budget-bar"><div class="budget-fill ${budgetFillClass(ratio)}" style="width:${Math.min(100, ratio*100).toFixed(1)}%"></div></div>
+        <div class="budget-sub">${remaining >= 0 ? `今天预算还剩 ¥${remaining.toFixed(2)}` : `今日已超 ¥${Math.abs(remaining).toFixed(2)}`}</div>
+      </div>`;
+  }
+
+  const recentDishes = getRecentDishes(6);
+  const favIngs = data.favoriteIngredients || [];
+
+  let mealFiltered = data.meals;
+  if(state.mealFilterMonth){
+    mealFiltered = mealFiltered.filter(x => x.date.startsWith(state.mealFilterMonth));
+  }
+  if(state.mealSearch.trim()){
+    const q = state.mealSearch.trim().toLowerCase();
+    mealFiltered = mealFiltered.filter(x =>
+      (x.name || '').toLowerCase().includes(q) ||
+      (x.items || []).some(it => (it.name || '').toLowerCase().includes(q))
+    );
+  }
+  const hasMealFilter = !!state.mealFilterMonth || !!state.mealSearch.trim();
+  const mealSorted = [...mealFiltered].sort((a,b)=>b.date.localeCompare(a.date) || (b.createdAt||0)-(a.createdAt||0));
+  const limitedMeals = hasMealFilter ? mealSorted.slice(0, 200) : mealSorted.slice(0, 40);
+  const groups = groupByDate(limitedMeals);
+
+  container.innerHTML = `
+    ${editingMeal ? `<div class="edit-bar"><span>正在编辑：${escapeHtml(editingMeal.name || '这一餐')}</span><button class="edit-cancel" id="mealEditCancel">取消</button></div>` : ''}
+    <div class="card">
+      <div class="field">
+        <div class="field-label">日期</div>
+        <input id="mealDate" class="input" type="date" value="${f.date}">
+      </div>
+      <div class="field">
+        <div class="field-label">哪一餐</div>
+        <div class="chips" id="mealTypes">
+          ${mealTypes.map(t=>`<button class="chip ${f.mealType===t?'active':''}" data-type="${t}">${t}</button>`).join('')}
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label">来源</div>
+        <div class="chips" id="mealSources">
+          ${sources.map(s=>`<button class="chip ${f.source===s?'active':''}" data-source="${s}">${s}</button>`).join('')}
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label">${isHomemade ? '这一餐吃什么' : '吃了什么'}</div>
+        <input id="mealName" class="input" type="text" value="${escapeHtml(f.name)}" placeholder="">
+        ${recentDishes.length > 0 ? `
+          <div class="quick-block">
+            <div class="field-label">最近做过的味道（点一下带入）</div>
+            <div class="chips" id="recentDishes">
+              ${recentDishes.map((d,i)=>`<button class="quick-chip" data-dish-index="${i}">${escapeHtml(d.name)}</button>`).join('')}
+            </div>
+          </div>` : ''}
+      </div>
+      ${isHomemade ? `
+        <div class="field">
+          <div class="field-label">食材花费（按本次用量估）</div>
+          ${favIngs.length > 0 ? `
+            <div class="quick-block" style="margin-top:0;margin-bottom:10px">
+              <div class="field-label">常备食材（点一下填入）</div>
+              <div class="chips" id="favIngredients">
+                ${favIngs.map((it,i)=>`<button class="quick-chip" data-fav-index="${i}">+ ${escapeHtml(it.name)} ¥${Number(it.cost).toFixed(2)}</button>`).join('')}
+              </div>
+            </div>` : ''}
+          <div id="mealItems"></div>
+          <button class="ghost-btn" id="addMealItem">+ 添加食材</button>
+        </div>
+        <div class="meal-form-total"><span>本餐合计</span><span class="total-value" id="mealTotal">¥${total.toFixed(2)}</span></div>
+      ` : `
+        <div class="field">
+          <div class="field-label">花费</div>
+          <div class="amount-input-wrap" style="margin-bottom:0">
+            <span class="currency">¥</span>
+            <input id="mealPrice" class="amount-input" type="number" inputmode="decimal" value="${f.price}" placeholder="0.00" step="0.01" min="0">
+          </div>
+        </div>
+      `}
+      <button class="primary-btn" id="mealSave">${editingMeal ? '更新这一餐' : '记下这一餐'}</button>
+    </div>
+    ${budgetHtml}
+    <div class="card">
+      <div class="card-title"><span>${hasMealFilter ? '筛选食记' : '最近食记'}</span></div>
+      <div class="filter-row">
+        <input type="month" id="mealMonthFilter" class="input" value="${state.mealFilterMonth}">
+        <button class="small-btn" id="mealClearFilter">全部/清除</button>
+      </div>
+      <div class="filter-row">
+        <input type="text" id="mealSearch" class="input" value="${escapeHtml(state.mealSearch)}" placeholder="搜餐名 / 食材">
+      </div>
+      <div class="hint" style="padding:0 0 8px;text-align:left">
+        ${hasMealFilter
+          ? `匹配 ${mealFiltered.length} 餐${mealFiltered.length > 200 ? '（仅显示前 200 餐）' : ''}`
+          : `共 ${data.meals.length} 餐，默认显示最近 40 餐；可用上方月份或搜索查历史`}
+      </div>
+      ${groups.length===0 ? '<div class="empty">还没有符合条件的食记</div>' : groups.map(([date, list])=>`
+        <div style="margin-bottom:14px">
+          <div class="day-date" style="margin-bottom:6px">${formatDateLabel(date)}</div>
+          ${sortMeals(list).map(m=>`
+            <div class="cook-record" data-id="${m.id}">
+              <div class="cook-record-top">
+                <div>
+                  <div class="cook-record-name">
+                    <span class="meal-type ${m.source==='觅食'?'buy':''}">${escapeHtml(m.mealType)}</span>
+                    ${escapeHtml(m.name)}
+                    <span class="badge ${m.source==='觅食'?'buy':''}">${escapeHtml(m.source)}</span>
+                  </div>
+                  <div class="cook-record-items">
+                    ${m.source==='自煮'
+                      ? (m.items.length ? m.items.map(i=>`${escapeHtml(i.name||'食材')} ¥${Number(i.cost).toFixed(2)}`).join(' · ') : '无食材明细')
+                      : '觅食'}
+                  </div>
+                </div>
+                <div class="cook-record-total">¥${Number(m.total).toFixed(2)}</div>
+              </div>
+              <div class="record-actions">
+                <button class="mini-action edit" data-edit-meal="${m.id}">编辑</button>
+                <button class="mini-action del" data-del-meal="${m.id}">删除</button>
+              </div>
+            </div>`).join('')}
+        </div>`).join('')}
+      ${groups.length > 0 ? '<div class="hint" style="padding:8px 0 0">点某一餐可编辑</div>' : ''}
+    </div>`;
+
+  if(isHomemade) renderMealItems();
+
+  document.getElementById('mealDate').addEventListener('change', e=>{ f.date = e.target.value || todayStr(); });
+  document.getElementById('mealTypes').addEventListener('click', e=>{
+    const btn = e.target.closest('.chip'); if(!btn) return;
+    f.mealType = btn.dataset.type;
+    document.querySelectorAll('#mealTypes .chip').forEach(c=>c.classList.toggle('active', c===btn));
+  });
+  document.getElementById('mealSources').addEventListener('click', e=>{
+    const btn = e.target.closest('.chip'); if(!btn) return;
+    f.source = btn.dataset.source;
+    render();
+  });
+  document.getElementById('mealName').addEventListener('input', e=>{ f.name = e.target.value; });
+
+  const recentWrap = document.getElementById('recentDishes');
+  if(recentWrap){
+    recentWrap.addEventListener('click', e=>{
+      const btn = e.target.closest('[data-dish-index]'); if(!btn) return;
+      const d = recentDishes[Number(btn.dataset.dishIndex)];
+      if(!d) return;
+      f.name = d.name;
+      f.source = d.source;
+      if(d.source === '自煮'){
+        f.items = (d.items && d.items.length)
+          ? d.items.map(it => ({name: it.name, cost: String(it.cost)}))
+          : [{name:'', cost:''}];
+        f.price = '';
+      } else {
+        f.price = String(d.total);
+        f.items = [{name:'', cost:''}];
+      }
+      render();
+      toast('已带入，可修改');
+    });
+  }
+
+  const favWrap = document.getElementById('favIngredients');
+  if(favWrap){
+    favWrap.addEventListener('click', e=>{
+      const btn = e.target.closest('[data-fav-index]'); if(!btn) return;
+      const ing = favIngs[Number(btn.dataset.favIndex)];
+      if(!ing) return;
+      const emptyIdx = f.items.findIndex(it => !String(it.name||'').trim() && !String(it.cost||'').trim());
+      if(emptyIdx >= 0){
+        f.items[emptyIdx] = { name: ing.name, cost: String(ing.cost) };
+      } else {
+        f.items.push({ name: ing.name, cost: String(ing.cost) });
+      }
+      renderMealItems();
+    });
+  }
+
+  document.getElementById('mealMonthFilter').addEventListener('change', e=>{
+    state.mealFilterMonth = e.target.value || '';
+    render();
+  });
+  document.getElementById('mealSearch').addEventListener('input', e=>{
+    state.mealSearch = e.target.value;
+    const pos = e.target.selectionStart;
+    render();
+    const inp = document.getElementById('mealSearch');
+    if(inp){ inp.focus(); try{ inp.setSelectionRange(pos, pos); }catch(err){} }
+  });
+  document.getElementById('mealClearFilter').addEventListener('click', ()=>{
+    state.mealFilterMonth = '';
+    state.mealSearch = '';
+    render();
+  });
+
+  const cancelBtn = document.getElementById('mealEditCancel');
+  if(cancelBtn) cancelBtn.addEventListener('click', ()=>{
+    state.editingMealId = null;
+    state.mealForm = null;
+    initMealForm();
+    render();
+  });
+
+  if(isHomemade){
+    document.getElementById('addMealItem').addEventListener('click', ()=>{
+      f.items.push({name:'', cost:''});
+      renderMealItems();
+    });
+    document.getElementById('mealItems').addEventListener('input', e=>{
+      const t = e.target;
+      const idx = Number(t.dataset.index);
+      if(isNaN(idx)) return;
+      if(t.classList.contains('item-name')) f.items[idx].name = t.value;
+      if(t.classList.contains('item-cost')) f.items[idx].cost = t.value;
+      updateMealTotal();
+    });
+    document.getElementById('mealItems').addEventListener('click', e=>{
+      const btn = e.target.closest('.remove-item'); if(!btn) return;
+      f.items.splice(Number(btn.dataset.index), 1);
+      if(f.items.length===0) f.items.push({name:'', cost:''});
+      renderMealItems();
+    });
+  } else {
+    document.getElementById('mealPrice').addEventListener('input', e=>{ f.price = e.target.value; });
+  }
+  document.getElementById('mealSave').addEventListener('click', saveMeal);
+
+  container.querySelectorAll('[data-edit-meal]').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      e.stopPropagation();
+      startEditMeal(btn.dataset.editMeal);
+    });
+  });
+  container.querySelectorAll('[data-del-meal]').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      e.stopPropagation();
+      if(confirm('删除这条食记？')){
+        data.meals = data.meals.filter(x=>x.id!==btn.dataset.delMeal);
+        if(state.editingMealId === btn.dataset.delMeal){
+          state.editingMealId = null;
+          state.mealForm = null;
+          initMealForm();
+        }
+        save().then(()=>{ render(); }).catch(()=>{});
+      }
+    });
+  });
+  container.querySelectorAll('.cook-record').forEach(el=>{
+    el.addEventListener('click', e=>{
+      if(e.target.closest('[data-del-meal]') || e.target.closest('[data-edit-meal]')) return;
+      startEditMeal(el.dataset.id);
+    });
+  });
+}
+
+function renderMealItems(){
+  const f = state.mealForm;
+  const c = document.getElementById('mealItems'); if(!c) return;
+  c.innerHTML = f.items.map((it,i)=>`
+    <div class="item-row">
+      <input type="text" class="input item-name" data-index="${i}" value="${escapeHtml(it.name)}" placeholder="食材名">
+      <input type="number" inputmode="decimal" class="input item-cost" data-index="${i}" value="${it.cost}" placeholder="¥" step="0.01" min="0">
+      <button class="remove-item" data-index="${i}">×</button>
+    </div>`).join('');
+  updateMealTotal();
+}
+function updateMealTotal(){
+  const el = document.getElementById('mealTotal'); if(!el) return;
+  const total = sum2(state.mealForm.items, it => parseFloat(it.cost) || 0);
+  el.textContent = '¥' + total.toFixed(2);
+}
+function startEditMeal(id){
+  const m = data.meals.find(x=>x.id===id);
+  if(!m) return;
+  state.editingMealId = id;
+  state.mealForm = {
+    date: m.date,
+    mealType: m.mealType || defaultMealType(),
+    source: m.source || '自煮',
+    name: m.name || '',
+    price: m.source === '觅食' ? String(m.total) : '',
+    items: (m.source === '自煮' && Array.isArray(m.items) && m.items.length)
+      ? m.items.map(i=>({name: i.name || '', cost: String(i.cost)}))
+      : [{name:'', cost:''}]
+  };
+  render();
+}
+function saveMeal(){
+  const f = state.mealForm;
+  const name = f.name.trim();
+  if(!name){ alert('给这一餐起个名字吧'); return; }
+  const date = f.date || todayStr();
+  let items = [];
+  let total = 0;
+  if(f.source === '自煮'){
+    for(const it of f.items){
+      const raw = String(it.cost ?? '').trim();
+      if(raw !== ''){
+        const num = Number(raw);
+        if(!isFinite(num) || num < 0){
+          alert('食材花费不能为负数，请检查一下');
+          return;
+        }
+      }
+    }
+    items = f.items
+      .map(it=>({name:(it.name||'').trim(), cost:round2(parseFloat(it.cost)||0)}))
+      .filter(it=>it.name || it.cost>0);
+    if(items.length===0){ alert('至少填一样食材'); return; }
+    total = sum2(items, it => it.cost);
+  } else {
+    total = round2(f.price);
+    if(!(total > 0)){ alert('请输入正确的花费'); return; }
+    items = [];
+  }
+  const isEdit = !!state.editingMealId;
+  const payload = {
+    date,
+    mealType: f.mealType || defaultMealType(),
+    source: f.source,
+    name,
+    items,
+    total
+  };
+  if(isEdit){
+    const idx = data.meals.findIndex(x=>x.id===state.editingMealId);
+    if(idx >= 0) data.meals[idx] = { ...data.meals[idx], ...payload };
+    state.editingMealId = null;
+  } else {
+    data.meals.unshift({ id: uid(), ...payload, createdAt: Date.now() });
+  }
+  if(payload.source === '自煮' && payload.items.length){
+    payload.items.forEach(it => {
+      if(it.name) saveFavoriteIngredient(it.name, it.cost);
+    });
+  }
+  state.mealForm = {
+    date,
+    mealType: defaultMealType(),
+    source: f.source,
+    name: '',
+    price: '',
+    items: [{name:'', cost:''}]
+  };
+  save().then(()=>{ render(); toast(isEdit ? '已更新' : '已记下这一餐'); }).catch(()=>{ render(); });
+}
+
+// ---------- Stats ----------
+function renderStats(container){
+  if(state.statsType === 'meal' && state.mealDetailDate){
+    renderMealDayDetail(container);
+    return;
+  }
+  if(state.statsType === 'daily' && state.dailyDetailDate){
+    renderDailyDayDetail(container);
+    return;
+  }
+
+  const range = getRange(state.range, state.anchorDate);
+  const anchorInput = state.range === 'month'
+    ? `<input type="month" id="statsAnchor" class="input" value="${state.anchorDate.slice(0,7)}">`
+    : `<input type="date" id="statsAnchor" class="input" value="${state.anchorDate}">`;
+
+  container.innerHTML = `
+    <div class="segmented" id="statsType">
+      <button data-type="daily" class="${state.statsType==='daily'?'active':''}">日常统计</button>
+      <button data-type="meal" class="${state.statsType==='meal'?'active':''}">食记统计</button>
+    </div>
+    <div class="card">
+      <div class="segmented" id="rangeTabs">
+        <button data-range="day" class="${state.range==='day'?'active':''}">日</button>
+        <button data-range="week" class="${state.range==='week'?'active':''}">周</button>
+        <button data-range="month" class="${state.range==='month'?'active':''}">月</button>
+      </div>
+      <div class="field-label">${state.range==='week'?'选择本周任意一天':'选择时间'}</div>
+      ${anchorInput}
+      <div class="hint" style="padding:10px 0 0">当前范围：${range.label}</div>
+    </div>
+    <div id="statsBody"></div>`;
+
+  document.getElementById('statsType').addEventListener('click', e=>{
+    const btn = e.target.closest('button'); if(!btn) return;
+    state.statsType = btn.dataset.type;
+    state.mealDetailDate = null;
+    state.dailyDetailDate = null;
+    state.showImpulseDetail = false;
+    render();
+  });
+  document.getElementById('rangeTabs').addEventListener('click', e=>{
+    const btn = e.target.closest('button'); if(!btn) return;
+    state.range = btn.dataset.range;
+    state.mealDetailDate = null;
+    state.dailyDetailDate = null;
+    state.showImpulseDetail = false;
+    render();
+  });
+  document.getElementById('statsAnchor').addEventListener('change', e=>{
+    state.anchorDate = state.range === 'month' ? e.target.value + '-01' : (e.target.value || todayStr());
+    state.mealDetailDate = null;
+    state.dailyDetailDate = null;
+    state.showImpulseDetail = false;
+    render();
+  });
+
+  const body = document.getElementById('statsBody');
+  if(state.statsType === 'daily'){
+    body.innerHTML = renderDailyStats(range);
+    const toggle = document.getElementById('toggleImpulseDetail');
+    if(toggle){
+      toggle.addEventListener('click', ()=>{
+        state.showImpulseDetail = !state.showImpulseDetail;
+        render();
+      });
+    }
+    body.querySelectorAll('.day-card').forEach(card=>{
+      card.addEventListener('click', ()=>{
+        state.dailyDetailDate = card.dataset.day;
+        render();
+      });
+    });
+  } else {
+    body.innerHTML = renderMealStats(range);
+    body.querySelectorAll('.day-card').forEach(card=>{
+      card.addEventListener('click', ()=>{
+        state.mealDetailDate = card.dataset.day;
+        render();
+      });
+    });
+  }
+}
+
+function buildTrendData(anchor, rangeType){
+  const [y,m,d] = anchor.split('-').map(Number);
+  if(rangeType === 'day'){
+    const base = new Date(y, m-1, d);
+    const days = [];
+    for(let i = 6; i >= 0; i--){
+      const dt = new Date(base.getFullYear(), base.getMonth(), base.getDate() - i);
+      const s = fmtDate(dt);
+      days.push({
+        label: `${dt.getMonth()+1}/${dt.getDate()}`,
+        value: sum2(data.daily.filter(x=>x.date===s), x=>x.amount)
+      });
+    }
+    return { title: '近 7 日足迹', days };
+  }
+  if(rangeType === 'week'){
+    const base = new Date(y, m-1, d);
+    const diff = (base.getDay() + 6) % 7;
+    const start = new Date(y, m-1, d - diff);
+    const days = [];
+    for(let i = 0; i < 7; i++){
+      const dt = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+      const s = fmtDate(dt);
+      days.push({
+        label: `${dt.getMonth()+1}/${dt.getDate()}`,
+        value: sum2(data.daily.filter(x=>x.date===s), x=>x.amount)
+      });
+    }
+    return { title: '本周足迹', days };
+  }
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const days = [];
+  let weekIdx = 1;
+  for(let startDay = 1; startDay <= daysInMonth; startDay += 7){
+    const endDay = Math.min(daysInMonth, startDay + 6);
+    const s = `${y}-${String(m).padStart(2,'0')}-${String(startDay).padStart(2,'0')}`;
+    const e = `${y}-${String(m).padStart(2,'0')}-${String(endDay).padStart(2,'0')}`;
+    days.push({
+      label: `第${weekIdx}周`,
+      value: sum2(data.daily.filter(x=>x.date >= s && x.date <= e), x=>x.amount)
+    });
+    weekIdx++;
+  }
+  return { title: '本月足迹', days };
+}
+
+function renderDailyStats(range){
+  const list = data.daily.filter(x=>x.date >= range.start && x.date <= range.end);
+  const total = sum2(list, x=>x.amount);
+
+  const impulseList = list.filter(x=>x.impulse).sort((a,b)=>b.date.localeCompare(a.date));
+  const impulseTotal = sum2(impulseList, x=>x.amount);
+  const regularTotal = round2(total - impulseTotal);
+  const impulseRatio = total > 0 ? (impulseTotal / total) * 100 : 0;
+
+  const impulseMap = {};
+  impulseList.forEach(x=>{
+    const k = x.name || x.category || '未命名';
+    impulseMap[k] = round2((impulseMap[k]||0) + x.amount);
+  });
+  const impulseNames = Object.entries(impulseMap).sort((a,b)=>b[1]-a[1]).slice(0,3);
+
+  const catMap = {};
+  list.forEach(x=>{ catMap[x.category] = round2((catMap[x.category]||0) + x.amount); });
+  const cats = Object.entries(catMap).sort((a,b)=>b[1]-a[1]);
+  const maxCat = cats.length ? cats[0][1] : 1;
+
+  const nameMap = {};
+  list.forEach(x=>{
+    const k = x.name || x.category || '未命名';
+    nameMap[k] = round2((nameMap[k]||0) + x.amount);
+  });
+  const names = Object.entries(nameMap).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const maxName = names.length ? names[0][1] : 1;
+
+  const trend = buildTrendData(state.anchorDate, state.range);
+  const maxTrend = Math.max(...trend.days.map(d=>d.value), 1);
+
+  const groups = groupByDate(list);
+  const dayCards = groups.map(([date, dayItems])=>{
+    const sorted = [...dayItems].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+    const dayTotal = sum2(sorted, x=>x.amount);
+    return `
+      <div class="day-card" data-day="${date}">
+        <div class="day-head">
+          <div>
+            <div class="day-date">${formatDateLabel(date)}</div>
+            <div class="day-sub">${sorted.length} 笔</div>
+          </div>
+          <div class="day-total">¥${dayTotal.toFixed(2)}</div>
+        </div>
+        <div>
+          ${sorted.map(it=>`
+            <div class="meal-line">
+              <span class="meal-type">${escapeHtml(it.category || '其他')}</span>
+              ${it.impulse ? '<span class="impulse-badge">冲动</span>' : ''}
+              <span class="meal-name">${escapeHtml(it.name || '未命名')}</span>
+              <span class="meal-price">¥${Number(it.amount).toFixed(2)}</span>
+            </div>`).join('')}
+        </div>
+        <div class="day-more">查看当天明细 ›</div>
+      </div>`;
+  }).join('');
+
+  let diffHtml = '';
+  if(state.range === 'month'){
+    const [y,m] = range.start.split('-').map(Number);
+    const prevStart = new Date(y, m-2, 1);
+    const prevEnd = new Date(y, m-1, 0);
+    const prevTotal = sum2(data.daily.filter(x=>x.date >= fmtDate(prevStart) && x.date <= fmtDate(prevEnd)), x=>x.amount);
+    if(prevTotal > 0){
+      const diff = round2(total - prevTotal);
+      const pct = (diff / prevTotal) * 100;
+      let cls = 'same', txt = '与上月持平';
+      if(diff > 0){ cls = 'up'; txt = `较上月 ↑ ${pct.toFixed(1)}%`; }
+      else if(diff < 0){ cls = 'down'; txt = `较上月 ↓ ${Math.abs(pct).toFixed(1)}%`; }
+      diffHtml = `<span class="diff-badge ${cls}">${txt}（上月 ¥${prevTotal.toFixed(2)}）</span>`;
+    } else {
+      diffHtml = `<span class="diff-badge same">上月还没有记录</span>`;
+    }
+  }
+
+  return `
+    <div class="card">
+      <div class="big-stat">
+        <div class="big-stat-label">${range.label} 日常总支出</div>
+        <div class="big-stat-value" style="color:var(--primary-dark)">¥${total.toFixed(2)}</div>
+        ${diffHtml ? `<div style="margin-top:6px">${diffHtml}</div>` : ''}
+      </div>
+      ${cats.length===0 ? '<div class="empty">这段时间还没有日常小记</div>' : cats.map(([cat,val])=>`
+        <div class="bar-row">
+          <div class="bar-label">${escapeHtml(cat)}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${(val/maxCat*100).toFixed(1)}%"></div></div>
+          <div class="bar-value">¥${val.toFixed(2)}</div>
+        </div>`).join('')}
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>冲动消费复盘</span>
+        ${impulseList.length > 0 ? `<button class="small-btn" id="toggleImpulseDetail">${state.showImpulseDetail ? '收起明细' : '展开明细'}</button>` : ''}
+      </div>
+      <div class="impulse-summary">
+        <span class="impulse-key">常规支出</span>
+        <span class="impulse-val">¥${regularTotal.toFixed(2)}（${(100 - impulseRatio).toFixed(1)}%）</span>
+      </div>
+      <div class="impulse-summary">
+        <span class="impulse-key">冲动消费</span>
+        <span class="impulse-val orange">¥${impulseTotal.toFixed(2)}（${impulseRatio.toFixed(1)}%），${impulseList.length} 笔</span>
+      </div>
+      <div style="margin-top:10px">
+        <div class="budget-bar" style="background:var(--amber-bg)">
+          <div class="budget-fill" style="width:${Math.min(100, impulseRatio).toFixed(1)}%;background:linear-gradient(90deg,#FCD34D,#F59E0B)"></div>
+        </div>
+      </div>
+      ${state.showImpulseDetail && impulseList.length > 0 ? `
+        <div class="sub-title">冲动消费明细</div>
+        ${impulseList.slice(0, 50).map(it=>`
+          <div class="stat-line">
+            <span>${escapeHtml(it.date.slice(5))} · ${escapeHtml(it.name || '未命名')}</span>
+            <span style="font-weight:700;color:#D97706">¥${Number(it.amount).toFixed(2)}</span>
+          </div>`).join('')}
+        ${impulseList.length > 50 ? '<div class="hint" style="padding:6px 0 0">仅显示前 50 笔</div>' : ''}
+      ` : impulseNames.length > 0 ? `
+        <div class="sub-title">冲动消费 Top3</div>
+        ${impulseNames.map(([name,val])=>`
+          <div class="bar-row">
+            <div class="bar-label">${escapeHtml(name)}</div>
+            <div class="bar-track orange"><div class="bar-fill orange" style="width:${(val/(impulseNames[0][1]||1)*100).toFixed(1)}%"></div></div>
+            <div class="bar-value">¥${val.toFixed(2)}</div>
+          </div>`).join('')}
+      ` : '<div class="hint" style="padding:10px 0 0">这段时间没有冲动消费</div>'}
+    </div>
+
+    ${names.length > 0 ? `
+    <div class="card">
+      <div class="card-title">花得最多 Top5</div>
+      ${names.map(([name,val])=>`
+        <div class="bar-row">
+          <div class="bar-label">${escapeHtml(name)}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${(val/maxName*100).toFixed(1)}%"></div></div>
+          <div class="bar-value">¥${val.toFixed(2)}</div>
+        </div>`).join('')}
+    </div>` : ''}
+
+    <div class="card">
+      <div class="card-title">${trend.title}</div>
+      <div class="trend-wrap">
+        ${trend.days.map(d=>{
+          const h = d.value === 0 ? 2 : Math.max(3, (d.value / maxTrend) * 90);
+          return `<div class="trend-col">
+            <div class="trend-bar" style="height:${h}px" title="¥${d.value.toFixed(2)}"></div>
+            <div class="trend-label">${d.label}</div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="hint" style="padding:8px 0 0">最高：¥${maxTrend.toFixed(2)}</div>
+    </div>
+
+    ${groups.length === 0 ? '' : `
+    <div class="section-title">按天记录</div>
+    ${dayCards}`}
+
+    <div class="hint">日常小记记录实际支出；自煮花费为估算，不重复计入这里。</div>`;
+}
+
+function renderDailyDayDetail(container){
+  const date = state.dailyDetailDate;
+  const list = data.daily
+    .filter(x => x.date === date)
+    .sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  const total = sum2(list, x=>x.amount);
+  const impulseList = list.filter(x=>x.impulse);
+  const impulseTotal = sum2(impulseList, x=>x.amount);
+  const regularTotal = round2(total - impulseTotal);
+
+  const catMap = {};
+  list.forEach(x=>{ catMap[x.category] = round2((catMap[x.category]||0) + x.amount); });
+  const cats = Object.entries(catMap).sort((a,b)=>b[1]-a[1]);
+  const maxCat = cats.length ? cats[0][1] : 1;
+
+  container.innerHTML = `
+    <button class="back-btn" id="dailyDetailBack">‹ 返回日常统计</button>
+    <div class="card">
+      <div class="big-stat" style="border-bottom:none;padding-bottom:8px;margin-bottom:8px">
+        <div class="big-stat-label">${formatDateLabel(date)}</div>
+        <div class="big-stat-value" style="color:var(--primary-dark)">¥${total.toFixed(2)}</div>
+      </div>
+      <div class="cook-stats" style="margin-bottom:0">
+        <div class="mini-card"><div class="mini-label">笔数</div><div class="mini-value">${list.length} 笔</div></div>
+        <div class="mini-card"><div class="mini-label">常规支出</div><div class="mini-value accent">¥${regularTotal.toFixed(2)}</div></div>
+        <div class="mini-card"><div class="mini-label">冲动消费</div><div class="mini-value accent">¥${impulseTotal.toFixed(2)}</div></div>
+      </div>
+    </div>
+
+    ${cats.length > 0 ? `
+    <div class="card">
+      <div class="card-title">当天分类分布</div>
+      ${cats.map(([cat,val])=>`
+        <div class="bar-row">
+          <div class="bar-label">${escapeHtml(cat)}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${(val/maxCat*100).toFixed(1)}%"></div></div>
+          <div class="bar-value">¥${val.toFixed(2)}</div>
+        </div>`).join('')}
+    </div>` : ''}
+
+    <div class="card">
+      <div class="card-title">当天全部记录</div>
+      ${list.length === 0 ? '<div class="empty">当天没有日常小记</div>' : list.map(it=>`
+        <div class="detail-meal">
+          <div class="detail-meal-top">
+            <span class="detail-meal-name">
+              ${escapeHtml(it.name || '未命名')}
+              <span class="cat-badge">${escapeHtml(it.category || '其他')}</span>
+              ${it.impulse ? '<span class="impulse-badge">冲动消费</span>' : ''}
+            </span>
+            <span class="detail-meal-price">¥${Number(it.amount).toFixed(2)}</span>
+          </div>
+          ${it.note ? `<div class="detail-items">备注：${escapeHtml(it.note)}</div>` : ''}
+          <div class="record-actions">
+            <button class="mini-action edit" data-detail-edit="${it.id}">编辑</button>
+            <button class="mini-action del" data-detail-del="${it.id}">删除</button>
+          </div>
+        </div>`).join('')}
+      <div class="hint">日常小记记录实际支出。</div>
+    </div>`;
+
+  document.getElementById('dailyDetailBack').addEventListener('click', ()=>{
+    state.dailyDetailDate = null;
+    render();
+  });
+  container.querySelectorAll('[data-detail-edit]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = btn.dataset.detailEdit;
+      const item = data.daily.find(x=>x.id===id);
+      if(!item) return;
+      state.dailyDetailDate = null;
+      state.tab = 'daily';
+      state.editingDailyId = id;
+      state.dailyCat = item.category || '买菜';
+      state.dailyImpulse = !!item.impulse;
+      render();
+    });
+  });
+  container.querySelectorAll('[data-detail-del]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      if(confirm('删除这笔记录？')){
+        data.daily = data.daily.filter(x=>x.id!==btn.dataset.detailDel);
+        save().then(()=>{ render(); toast('已删除'); }).catch(()=>{});
+      }
+    });
+  });
+}
+
+function renderMealStats(range){
+  const list = data.meals.filter(x=>x.date >= range.start && x.date <= range.end);
+  const total = sum2(list, x=>x.total);
+  const count = list.length;
+  const avg = count ? total/count : 0;
+  const groups = groupByDate(list);
+
+  const homemadeList = list.filter(x=>x.source === '自煮');
+  const boughtList = list.filter(x=>x.source === '觅食');
+  const homemadeTotal = sum2(homemadeList, x=>x.total);
+  const boughtTotal = sum2(boughtList, x=>x.total);
+  const homemadeCount = homemadeList.length;
+  const boughtCount = boughtList.length;
+  const homemadeAvg = homemadeCount ? homemadeTotal / homemadeCount : 0;
+  const boughtAvg = boughtCount ? boughtTotal / boughtCount : 0;
+  const homemadePct = total > 0 ? (homemadeTotal / total) * 100 : 0;
+  const boughtPct = total > 0 ? (boughtTotal / total) * 100 : 0;
+
+  const typeMap = {};
+  list.forEach(x=>{
+    const t = x.mealType || '加餐';
+    typeMap[t] = round2((typeMap[t]||0) + x.total);
+  });
+  const typeEntries = ['早餐','午餐','晚餐','加餐']
+    .filter(t=>typeMap[t] > 0)
+    .map(t=>[t, typeMap[t]]);
+  const maxType = typeEntries.length ? Math.max(...typeEntries.map(x=>x[1])) : 1;
+
+  const dayCards = groups.map(([date, dayMeals])=>{
+    const sorted = sortMeals(dayMeals);
+    const dayTotal = sum2(sorted, x=>x.total);
+    return `
+      <div class="day-card" data-day="${date}">
+        <div class="day-head">
+          <div>
+            <div class="day-date">${formatDateLabel(date)}</div>
+            <div class="day-sub">${sorted.length} 餐</div>
+          </div>
+          <div class="day-total">¥${dayTotal.toFixed(2)}</div>
+        </div>
+        <div>
+          ${sorted.map(m=>`
+            <div class="meal-line">
+              <span class="meal-type ${m.source==='觅食'?'buy':''}">${escapeHtml(m.mealType)}</span>
+              <span class="meal-name">${escapeHtml(m.name)}</span>
+              <span class="meal-price">¥${Number(m.total).toFixed(2)}</span>
+            </div>`).join('')}
+        </div>
+        <div class="day-more">查看当天明细 ›</div>
+      </div>`;
+  }).join('');
+
+  return `
+    <div class="cook-stats">
+      <div class="mini-card"><div class="mini-label">用餐次数</div><div class="mini-value">${count} 餐</div></div>
+      <div class="mini-card"><div class="mini-label">平均每餐</div><div class="mini-value accent">¥${avg.toFixed(2)}</div></div>
+      <div class="mini-card"><div class="mini-label">总花费</div><div class="mini-value accent">¥${total.toFixed(2)}</div></div>
+    </div>
+
+    ${count > 0 ? `
+    <div class="card">
+      <div class="card-title">来源占比</div>
+      <div class="source-split">
+        <div class="source-box">
+          <div class="mini-label">自煮</div>
+          <div class="src-val">¥${homemadeTotal.toFixed(2)}（${homemadePct.toFixed(1)}%）</div>
+          <div class="src-sub">${homemadeCount} 餐 · 均价 ¥${homemadeAvg.toFixed(2)}</div>
+        </div>
+        <div class="source-box">
+          <div class="mini-label">觅食</div>
+          <div class="src-val" style="color:#C2410C">¥${boughtTotal.toFixed(2)}（${boughtPct.toFixed(1)}%）</div>
+          <div class="src-sub">${boughtCount} 餐 · 均价 ¥${boughtAvg.toFixed(2)}</div>
+        </div>
+      </div>
+      <div class="budget-bar" style="background:var(--primary-soft)">
+        <div class="source-bar">
+          <div class="self" style="width:${homemadePct.toFixed(1)}%"></div>
+          <div class="buy" style="width:${boughtPct.toFixed(1)}%"></div>
+        </div>
+      </div>
+    </div>` : ''}
+
+    ${typeEntries.length > 0 ? `
+    <div class="card">
+      <div class="card-title">餐次分布</div>
+      ${typeEntries.map(([t,val])=>`
+        <div class="bar-row">
+          <div class="bar-label">${escapeHtml(t)}</div>
+          <div class="bar-track accent"><div class="bar-fill accent" style="width:${(val/maxType*100).toFixed(1)}%"></div></div>
+          <div class="bar-value">¥${val.toFixed(2)}</div>
+        </div>`).join('')}
+    </div>` : ''}
+
+    ${groups.length===0 ? '<div class="card"><div class="empty">这段时间还没有食记</div></div>' : dayCards}
+    <div class="hint">点某一天进入当日食记，查看餐次和食材花费。</div>`;
+}
+
+function renderMealDayDetail(container){
+  const date = state.mealDetailDate;
+  const list = sortMeals(data.meals.filter(x=>x.date===date));
+  const total = sum2(list, x=>x.total);
+  const homemadeTotal = sum2(list.filter(x=>x.source==='自煮'), x=>x.total);
+  const boughtTotal = sum2(list.filter(x=>x.source==='觅食'), x=>x.total);
+
+  const allTypes = ['早餐','午餐','晚餐','加餐'];
+  const byType = {};
+  list.forEach(x=>{
+    const t = x.mealType || '加餐';
+    if(!byType[t]) byType[t] = [];
+    byType[t].push(x);
+  });
+  const presentTypes = allTypes.filter(t => byType[t] && byType[t].length > 0);
+
+  const ingMap = {};
+  list.filter(x=>x.source==='自煮').forEach(m=>{
+    (m.items || []).forEach(it=>{
+      if(it.name) ingMap[it.name] = round2((ingMap[it.name]||0) + (Number(it.cost)||0));
+    });
+  });
+  const ings = Object.entries(ingMap).sort((a,b)=>b[1]-a[1]);
+  const maxIng = ings.length ? ings[0][1] : 1;
+
+  const sections = presentTypes.map(t=>{
+    const arr = byType[t];
+    const subTotal = sum2(arr, x=>x.total);
+    return `
+      <div class="card">
+        <div class="meal-section-head">
+          <span>${t}</span>
+          <span style="color:var(--primary-dark)">¥${subTotal.toFixed(2)}</span>
+        </div>
+        ${arr.map(m=>`
+          <div class="detail-meal">
+            <div class="detail-meal-top">
+              <span class="detail-meal-name">
+                ${escapeHtml(m.name)}
+                <span class="badge ${m.source==='觅食'?'buy':''}">${escapeHtml(m.source)}</span>
+              </span>
+              <span class="detail-meal-price">¥${Number(m.total).toFixed(2)}</span>
+            </div>
+            <div class="detail-items">
+              ${m.source==='自煮'
+                ? (m.items && m.items.length
+                    ? m.items.map(i=>`${escapeHtml(i.name||'食材')} ¥${Number(i.cost).toFixed(2)}`).join(' + ')
+                    : '无食材明细')
+                : '觅食'}
+            </div>
+            <div class="record-actions">
+              <button class="mini-action edit" data-detail-edit="${m.id}">编辑</button>
+              <button class="mini-action del" data-detail-del="${m.id}">删除</button>
+            </div>
+          </div>`).join('')}
+      </div>`;
+  }).join('');
+
+  container.innerHTML = `
+    <button class="back-btn" id="mealDetailBack">‹ 返回食记统计</button>
+    <div class="card">
+      <div class="big-stat" style="border-bottom:none;padding-bottom:8px;margin-bottom:8px">
+        <div class="big-stat-label">${formatDateLabel(date)}</div>
+        <div class="big-stat-value" style="color:var(--primary-dark)">¥${total.toFixed(2)}</div>
+      </div>
+      <div class="cook-stats" style="margin-bottom:0">
+        <div class="mini-card"><div class="mini-label">餐数</div><div class="mini-value">${list.length} 餐</div></div>
+        <div class="mini-card"><div class="mini-label">自煮</div><div class="mini-value accent">¥${homemadeTotal.toFixed(2)}</div></div>
+        <div class="mini-card"><div class="mini-label">觅食</div><div class="mini-value accent">¥${boughtTotal.toFixed(2)}</div></div>
+      </div>
+    </div>
+    ${sections}
+    <div class="card">
+      <div class="card-title">当天食材花费</div>
+      ${list.length===0
+        ? '<div class="empty">当天没有食记</div>'
+        : ings.length===0
+          ? '<div class="empty">当天没有自煮食材明细</div>'
+          : ings.map(([name,val])=>`
+            <div class="bar-row">
+              <div class="bar-label">${escapeHtml(name)}</div>
+              <div class="bar-track accent"><div class="bar-fill accent" style="width:${(val/maxIng*100).toFixed(1)}%"></div></div>
+              <div class="bar-value">¥${val.toFixed(2)}</div>
+            </div>`).join('')}
+      <div class="hint">自煮花费为估算，不重复计入日常支出。</div>
+    </div>`;
+
+  document.getElementById('mealDetailBack').addEventListener('click', ()=>{
+    state.mealDetailDate = null;
+    render();
+  });
+  container.querySelectorAll('[data-detail-edit]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = btn.dataset.detailEdit;
+      state.mealDetailDate = null;
+      state.tab = 'meals';
+      startEditMeal(id);
+    });
+  });
+  container.querySelectorAll('[data-detail-del]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      if(confirm('删除这条食记？')){
+        data.meals = data.meals.filter(x=>x.id!==btn.dataset.detailDel);
+        save().then(()=>{ render(); toast('已删除'); }).catch(()=>{});
+      }
+    });
+  });
+}
+
+// ---------- Settings ----------
+function renderSettings(container){
+  const mb = data.settings.monthlyBudget;
+  const dmb = data.settings.dailyMealBudget;
+  const lastBackup = data.settings.lastBackupAt;
+  const needBackup = !lastBackup || (Date.now() - lastBackup > 7 * 24 * 3600 * 1000);
+  container.innerHTML = `
+    <div class="card">
+      <div class="card-title">预算设置</div>
+      <p class="settings-desc">设 0 表示不启用预算。月预算按日常小记统计，每日食记预算按食记板块统计。</p>
+      <div class="field">
+        <div class="field-label">每月日常预算</div>
+        <div class="amount-input-wrap" style="margin-bottom:8px">
+          <span class="currency">¥</span>
+          <input id="monthlyBudget" class="amount-input" type="number" inputmode="decimal" value="${mb || ''}" placeholder="0" step="0.01" min="0">
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label">每日食记预算</div>
+        <div class="amount-input-wrap" style="margin-bottom:8px">
+          <span class="currency">¥</span>
+          <input id="dailyMealBudget" class="amount-input" type="number" inputmode="decimal" value="${dmb || ''}" placeholder="0" step="0.01" min="0">
+        </div>
+      </div>
+      <button class="primary-btn" id="saveBudget">保存预算</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">手账概况</div>
+      <div class="stat-line"><span>日常小记</span><span>${data.daily.length} 笔</span></div>
+      <div class="stat-line"><span>食记</span><span>${data.meals.length} 餐</span></div>
+      <div class="stat-line"><span>常备食材</span><span>${data.favoriteIngredients.length} 个</span></div>
+      <div class="stat-line">
+        <span>上次导出备份</span>
+        <span class="${needBackup ? 'warn-text' : ''}">${formatDateTime(lastBackup)}</span>
+      </div>
+      ${needBackup ? '<div class="hint" style="padding:6px 0 0;text-align:left;color:var(--amber-text)">建议定期导出备份，换手机或清缓存前尤其要导一次。</div>' : ''}
+    </div>
+
+    <div class="card">
+      <div class="card-title">备份与迁移</div>
+      <p class="settings-desc">数据保存在本机浏览器的 IndexedDB 本地数据库中，不上传服务器。换手机或清缓存前记得导出备份。</p>
+      <button class="primary-btn" id="exportBtn">导出备份文件</button>
+      <label class="ghost-btn" style="margin-top:10px">
+        导入备份文件
+        <input type="file" id="importInput" accept="application/json,.json" hidden>
+      </label>
+    </div>
+
+    <div class="card">
+      <div class="card-title">常备食材</div>
+      <p class="settings-desc">自煮时会自动记录常备食材，最多保留 24 个。可以在这里清空重新积累。</p>
+      <button class="danger-btn" id="clearFavBtn" style="background:var(--amber-bg);color:var(--amber-text)">清空常备食材</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">清空数据</div>
+      <p class="settings-desc">会删掉所有日常小记、食记、常备食材和预算设置，建议先导出备份。</p>
+      <button class="danger-btn" id="clearBtn">清空所有数据</button>
+    </div>
+    <div class="hint">小锅记账 · 本地 IndexedDB 保存 · 不上传服务器</div>`;
+
+  document.getElementById('saveBudget').addEventListener('click', ()=>{
+    const m = round2(document.getElementById('monthlyBudget').value);
+    const d = round2(document.getElementById('dailyMealBudget').value);
+    data.settings.monthlyBudget = Math.max(0, m);
+    data.settings.dailyMealBudget = Math.max(0, d);
+    save().then(()=>{ toast('预算已保存'); render(); }).catch(()=>{});
+  });
+  document.getElementById('exportBtn').addEventListener('click', exportData);
+  document.getElementById('importInput').addEventListener('change', e=>{ const f=e.target.files[0]; if(f) importData(f); e.target.value=''; });
+  document.getElementById('clearFavBtn').addEventListener('click', ()=>{
+    if(confirm('清空常备食材？')){
+      data.favoriteIngredients = [];
+      save().then(()=>{ render(); toast('已清空常备食材'); }).catch(()=>{});
+    }
+  });
+  document.getElementById('clearBtn').addEventListener('click', clearAll);
+}
+
+function exportData(){
+  data.settings.lastBackupAt = Date.now();
+  save().then(()=>{
+    const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const d = new Date();
+    const stamp = `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}_${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}`;
+    const a = document.createElement('a');
+    a.href = url; a.download = `小锅记账备份_${stamp}.json`; a.click();
+    URL.revokeObjectURL(url);
+    render();
+    toast('已导出备份');
+  }).catch(()=>{});
+}
+function importData(file){
+  const reader = new FileReader();
+  reader.onload = e=>{
+    try{
+      const raw = JSON.parse(e.target.result);
+      const p = sanitizeData(raw);
+      if(!Array.isArray(raw.daily) || !Array.isArray(raw.meals)) throw new Error('bad');
+      if(confirm('导入会覆盖当前数据，确定吗？')){
+        data = p;
+        save().then(()=>{ render(); toast('导入成功'); }).catch(()=>{});
+      }
+    }catch(err){ alert('文件格式不对'); }
+  };
+  reader.readAsText(file);
+}
+function clearAll(){
+  if(confirm('确定清空所有记账数据吗？建议先导出备份。')){
+    data = { daily: [], meals: [], favoriteIngredients: [], settings: { monthlyBudget: 0, dailyMealBudget: 0, lastBackupAt: 0 } };
+    state.editingDailyId = null;
+    state.editingMealId = null;
+    state.mealForm = null;
+    state.dailyImpulse = false;
+    state.dailyFilterMonth = '';
+    state.dailySearch = '';
+    state.mealFilterMonth = '';
+    state.mealSearch = '';
+    state.dailyDetailDate = null;
+    state.mealDetailDate = null;
+    save().then(()=>{ render(); toast('已清空'); }).catch(()=>{});
+  }
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    if(state.tab !== btn.dataset.tab){
+      state.editingDailyId = null;
+      state.editingMealId = null;
+      state.dailyDetailDate = null;
+      state.mealDetailDate = null;
+      state.mealForm = null;
+      state.dailyImpulse = false;
+      state.showImpulseDetail = false;
+    }
+    state.tab = btn.dataset.tab;
+    render();
+  });
+});
+
+async function initApp(){
+  await initStorage();
+  initMealForm();
+  render();
+}
+initApp();
+</script>
+</body>
+</html>
